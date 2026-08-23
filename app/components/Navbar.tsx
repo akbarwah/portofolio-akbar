@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Hexagon, Sun, Moon, Menu, X } from "lucide-react";
 import { useTheme } from "next-themes";
-import { navLinks } from "@/app/lib/data"; // <-- Import data dari lib
+import { navLinks } from "@/app/lib/data";
 
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
@@ -13,58 +13,77 @@ export default function Navbar() {
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
-    // Mengabaikan peringatan linter untuk pola hidrasi standar Next.js
-    // eslint-disable-next-line
     setMounted(true);
 
-    const handleScroll = () => setScrolled(window.scrollY > 50);
+    const handleScroll = () => setScrolled(window.scrollY > 20);
     window.addEventListener("scroll", handleScroll);
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
   return (
-    <nav className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${scrolled ? "bg-white/90 dark:bg-slate-950/90 backdrop-blur-md shadow-md py-4" : "bg-transparent py-6"}`}>
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex justify-between items-center">
-        <div className="flex items-center gap-2 cursor-default">
-          <div className="bg-teal-600 p-1.5 rounded-lg text-white shadow-sm">
-            <Hexagon size={24} strokeWidth={2.5} />
+    <nav className="fixed top-4 left-0 right-0 z-50 flex justify-center px-4 transition-all duration-300">
+      <div 
+        className={`w-full max-w-5xl rounded-full transition-all duration-500 flex justify-between items-center px-6 ${
+          scrolled 
+            ? "py-3 bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl shadow-lg shadow-teal-500/5 dark:shadow-slate-900/50 border border-slate-200/50 dark:border-slate-800/50" 
+            : "py-4 bg-transparent border-transparent"
+        }`}
+      >
+        <div className="flex items-center gap-2 cursor-pointer group">
+          <div className="bg-teal-500 dark:bg-teal-600 p-1.5 rounded-full text-white shadow-sm shadow-teal-500/20 group-hover:scale-110 transition-transform">
+            <Hexagon size={20} strokeWidth={2.5} fill="currentColor" />
           </div>
-          <span className="text-xl font-extrabold tracking-tight text-slate-900 dark:text-white">
-            Akbar Portofolio<span className="text-teal-600"></span>
+          <span className="text-lg font-bold tracking-tight text-slate-900 dark:text-white">
+            Akbar<span className="text-teal-500">.</span>
           </span>
         </div>
 
         <div className="hidden md:flex items-center gap-8">
           {navLinks.map((link) => (
-            <a key={link.name} href={link.href} className="text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-teal-600 dark:hover:text-teal-400 transition-colors">
+            <a key={link.name} href={link.href} className="text-sm font-semibold text-slate-600 dark:text-slate-300 hover:text-teal-600 dark:hover:text-teal-400 transition-colors relative group">
               {link.name}
+              <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-teal-500 transition-all group-hover:w-full"></span>
             </a>
           ))}
-          {mounted && (
-            <button aria-label="Toggle Dark Mode" onClick={() => setTheme(theme === "dark" ? "light" : "dark")} className="p-2 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-teal-400 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors">
-              {theme === "dark" ? <Sun size={18} /> : <Moon size={18} />}
-            </button>
-          )}
         </div>
 
-        <div className="md:hidden flex items-center gap-4">
+        <div className="flex items-center gap-3">
           {mounted && (
-            <button aria-label="Toggle Dark Mode" onClick={() => setTheme(theme === "dark" ? "light" : "dark")} className="p-2 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-teal-400">
-              {theme === "dark" ? <Sun size={18} /> : <Moon size={18} />}
+            <button 
+              aria-label="Toggle Dark Mode" 
+              onClick={() => setTheme(theme === "dark" ? "light" : "dark")} 
+              className="p-2.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-teal-50 dark:hover:bg-slate-700 hover:text-teal-600 dark:hover:text-teal-400 transition-all hover:scale-110"
+            >
+              {theme === "dark" ? <Sun size={16} /> : <Moon size={16} />}
             </button>
           )}
-          <button aria-label="Toggle Menu" className="text-slate-900 dark:text-white" onClick={() => setMobileMenuOpen(!mobileMenuOpen)}>
-            {mobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
+          <button 
+            aria-label="Toggle Menu" 
+            className="md:hidden p-2.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-white" 
+            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+          >
+            {mobileMenuOpen ? <X size={16} /> : <Menu size={16} />}
           </button>
         </div>
       </div>
 
+      {/* Mobile Menu Overlay */}
       <AnimatePresence>
         {mobileMenuOpen && (
-          <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }} className="md:hidden bg-white dark:bg-slate-900 border-b border-slate-100 dark:border-slate-800">
-            <div className="px-4 py-4 space-y-3">
+          <motion.div 
+            initial={{ opacity: 0, y: -20 }} 
+            animate={{ opacity: 1, y: 0 }} 
+            exit={{ opacity: 0, y: -20 }} 
+            className="absolute top-20 left-4 right-4 md:hidden bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl border border-slate-200 dark:border-slate-800 rounded-3xl shadow-xl overflow-hidden"
+          >
+            <div className="px-4 py-6 space-y-2">
               {navLinks.map((link) => (
-                <a key={link.name} href={link.href} onClick={() => setMobileMenuOpen(false)} className="block text-base font-medium text-slate-700 dark:text-slate-200 hover:text-teal-600 dark:hover:text-teal-400 hover:bg-slate-50 dark:hover:bg-slate-800 px-3 py-2 rounded-lg transition-colors">
+                <a 
+                  key={link.name} 
+                  href={link.href} 
+                  onClick={() => setMobileMenuOpen(false)} 
+                  className="block text-center text-lg font-bold text-slate-700 dark:text-slate-200 hover:text-teal-600 dark:hover:text-teal-400 hover:bg-slate-50 dark:hover:bg-slate-800/50 px-4 py-3 rounded-2xl transition-all"
+                >
                   {link.name}
                 </a>
               ))}

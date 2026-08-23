@@ -1,378 +1,299 @@
 "use client";
 
-import { useState } from "react";
-import { motion } from "framer-motion";
+import { useState, useEffect } from "react";
+import { motion, AnimatePresence } from "framer-motion";
 import Image from "next/image";
 import {
   Rocket,
   CheckCircle2,
   Sparkles,
-  ChevronRight,
-  ChevronLeft,
-  Maximize2,
   X,
+  ArrowRight,
+  ExternalLink
 } from "lucide-react";
 import { projectsData } from "@/app/lib/data";
-import { fadeInUp, staggerContainer, scaleIn } from "@/app/lib/animations";
+import { fadeInUp } from "@/app/lib/animations";
 
 export default function FeaturedProject() {
-  const project = projectsData[0];
-  const screenshots = project.screenshots ?? [];
-  const [activeSlide, setActiveSlide] = useState(0);
-  const [lightboxOpen, setLightboxOpen] = useState(false);
+  const [selectedProject, setSelectedProject] = useState<typeof projectsData[0] | null>(null);
 
-  const hasScreenshots = screenshots.length > 0;
+  // Lock body scroll when modal is open
+  useEffect(() => {
+    if (selectedProject) {
+      document.body.style.overflow = "hidden";
+    } else {
+      document.body.style.overflow = "unset";
+    }
+    return () => { document.body.style.overflow = "unset"; };
+  }, [selectedProject]);
 
   return (
-    <section
-      id="projects"
-      className="py-12 bg-white dark:bg-slate-950 scroll-mt-20 transition-colors duration-300 relative overflow-hidden"
-    >
-      {/* Subtle background pattern */}
-      <div className="absolute inset-0 opacity-[0.015] dark:opacity-[0.03]">
-        <div
-          className="absolute inset-0"
-          style={{
-            backgroundImage:
-              "radial-gradient(circle at 1px 1px, currentColor 1px, transparent 0)",
-            backgroundSize: "40px 40px",
-          }}
-        />
-      </div>
+    <section id="projects" className="py-24 bg-slate-50 dark:bg-slate-950 scroll-mt-20 relative overflow-hidden transition-colors duration-300 border-t border-slate-200/80 dark:border-slate-800/80">
+      {/* Background decorations */}
+      <div className="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-slate-200 dark:via-slate-800 to-transparent"></div>
+      <div className="absolute -top-40 -right-40 w-96 h-96 bg-teal-400/5 dark:bg-teal-500/5 rounded-full blur-3xl pointer-events-none"></div>
+      <div className="absolute bottom-0 -left-40 w-96 h-96 bg-blue-400/5 dark:bg-blue-500/5 rounded-full blur-3xl pointer-events-none"></div>
 
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 relative">
-        {/* Section Header - more compact */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 relative z-10">
         <motion.div
           initial="hidden"
           whileInView="visible"
           viewport={{ once: true }}
           variants={fadeInUp}
-          className="text-center mb-8"
+          className="text-center max-w-3xl mx-auto mb-16"
         >
-          <div className="inline-flex items-center gap-2 px-3 py-1.5 bg-teal-50 dark:bg-teal-900/20 border border-teal-200 dark:border-teal-800 rounded-full text-teal-700 dark:text-teal-400 text-xs font-semibold mb-4">
-            <Sparkles size={12} />
-            Featured Project
+          <div className="inline-flex items-center gap-2 mb-3 px-3.5 py-1 rounded-full bg-teal-50 dark:bg-teal-950/50 text-teal-700 dark:text-teal-400 font-bold text-xs uppercase tracking-wider border border-teal-200/60 dark:border-teal-800/60 shadow-sm">
+            <Sparkles size={12} className="text-teal-500" />
+            Side Projects & Systems
           </div>
-          <h2 className="text-xl md:text-2xl font-bold mb-2 text-slate-900 dark:text-white">
-            Built to Solve Real Problems
+          <h2 className="text-3xl md:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight mb-4">
+            Programs & Built Systems
           </h2>
-          <p className="text-sm text-slate-600 dark:text-slate-400 max-w-xl mx-auto">
-            Turning HR domain expertise into a working product that drives
-            efficiency.
+          <p className="text-base md:text-lg text-slate-600 dark:text-slate-400 leading-relaxed max-w-2xl mx-auto">
+            In my spare time, I build web apps and custom tools for workplace needs, ranging from company HRIS and assessment tools to small business platforms.
           </p>
         </motion.div>
 
-        {/* Project Card */}
-        <motion.div
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true }}
-          variants={fadeInUp}
-          className="bg-gradient-to-br from-slate-50 to-white dark:from-slate-900 dark:to-slate-900/80 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-lg dark:shadow-none"
-        >
-          {/* Top bar accent */}
-          <div className="h-1 bg-gradient-to-r from-teal-400 via-cyan-500 to-blue-500" />
-
-          <div className="p-5 md:p-6">
-            {/* Header row */}
-            <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-3 mb-5">
-              <div className="flex items-start gap-3">
-                <div className="w-10 h-10 rounded-xl overflow-hidden border border-slate-200 dark:border-slate-700 bg-white flex items-center justify-center flex-shrink-0 relative">
-                  <Image
-                    src={project.logo}
-                    alt={project.subtitle}
-                    fill
-                    className="object-contain p-1.5"
-                    sizes="40px"
-                    unoptimized
-                  />
-                </div>
-                <div>
-                  <h3 className="text-lg md:text-xl font-extrabold text-slate-900 dark:text-white">
-                    {project.title}
-                  </h3>
-                  <p className="text-sm text-slate-500 dark:text-slate-400 font-medium mt-0.5">
-                    {project.subtitle} · {project.year}
-                  </p>
-                </div>
-              </div>
-              <div className="flex items-center gap-3 flex-shrink-0">
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-200 dark:border-emerald-800 rounded-full text-emerald-700 dark:text-emerald-400 text-xs font-bold uppercase tracking-wider">
-                  <span className="w-1.5 h-1.5 bg-emerald-500 rounded-full animate-pulse" />
-                  {project.status}
-                </span>
-              </div>
-            </div>
-
-            {/* Description */}
-            <p className="text-slate-600 dark:text-slate-300 text-sm leading-relaxed mb-6">
-              {project.description}
-            </p>
-
-            {/* Screenshots Gallery - Smaller preview */}
-            {hasScreenshots && (
-              <div className="mb-8">
-                <h4 className="text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-3 flex items-center gap-2">
-                  <Maximize2 size={12} className="text-teal-500" />
-                  Screenshots
-                  <span className="text-[10px] font-medium normal-case tracking-normal text-slate-400 dark:text-slate-500">
-                    (click to enlarge)
-                  </span>
-                </h4>
-
-                <div className="max-w-2xl mx-auto">
-                  <div className="relative group">
-                    {/* Main image - smaller preview */}
-                    <div
-                      className="relative w-full aspect-[16/10] rounded-xl overflow-hidden border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 cursor-pointer transition-shadow hover:shadow-xl"
-                      onClick={() => setLightboxOpen(true)}
-                    >
-                      <Image
-                        src={screenshots[activeSlide].url}
-                        alt={screenshots[activeSlide].caption}
-                        fill
-                        className="object-cover object-top"
-                        sizes="(max-width: 768px) 100vw, 672px"
-                        unoptimized
-                      />
-                      {/* Hover overlay */}
-                      <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors flex items-center justify-center">
-                        <div className="opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center gap-1">
-                          <Maximize2
-                            size={28}
-                            className="text-white drop-shadow-lg"
-                          />
-                          <span className="text-white text-xs font-medium drop-shadow-lg">
-                            View full size
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Caption */}
-                    <p className="text-center text-xs text-slate-500 dark:text-slate-400 mt-2 font-medium">
-                      {screenshots[activeSlide].caption}
-                    </p>
-
-                    {/* Navigation arrows */}
-                    {screenshots.length > 1 && (
-                      <>
-                        <button
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setActiveSlide((p) =>
-                              p === 0 ? screenshots.length - 1 : p - 1
-                            );
-                          }}
-                          className="absolute left-2 top-[45%] -translate-y-1/2 w-8 h-8 bg-white/90 dark:bg-slate-800/90 rounded-full flex items-center justify-center shadow-lg opacity-0 group-hover:opacity-100 transition-opacity hover:bg-white dark:hover:bg-slate-700"
-                        >
-                          <ChevronLeft
-                            size={16}
-                            className="text-slate-700 dark:text-slate-200"
-                          />
-                        </button>
-                        <button
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setActiveSlide((p) =>
-                              p === screenshots.length - 1 ? 0 : p + 1
-                            );
-                          }}
-                          className="absolute right-2 top-[45%] -translate-y-1/2 w-8 h-8 bg-white/90 dark:bg-slate-800/90 rounded-full flex items-center justify-center shadow-lg opacity-0 group-hover:opacity-100 transition-opacity hover:bg-white dark:hover:bg-slate-700"
-                        >
-                          <ChevronRight
-                            size={16}
-                            className="text-slate-700 dark:text-slate-200"
-                          />
-                        </button>
-                      </>
-                    )}
-
-                    {/* Dot indicators */}
-                    {screenshots.length > 1 && (
-                      <div className="flex justify-center gap-1.5 mt-3">
-                        {screenshots.map((_, i) => (
-                          <button
-                            key={i}
-                            onClick={() => setActiveSlide(i)}
-                            className={`h-2 rounded-full transition-all ${i === activeSlide
-                                ? "bg-teal-500 w-5"
-                                : "bg-slate-300 dark:bg-slate-600 hover:bg-slate-400 w-2"
-                              }`}
-                          />
-                        ))}
-                      </div>
+        {/* BENTO GRID */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          {projectsData.map((project, index) => {
+            const isFeatured = index === 0;
+            return (
+              <motion.div
+                key={index}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: index * 0.1 }}
+                onClick={() => setSelectedProject(project)}
+                className={`group cursor-pointer bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 rounded-3xl p-6 md:p-8 flex flex-col h-full shadow-sm hover:shadow-xl hover:border-teal-300 dark:hover:border-teal-700 hover:-translate-y-1 transition-all duration-300 ${
+                  isFeatured ? "lg:col-span-2" : "col-span-1"
+                }`}
+              >
+                <div className="flex justify-between items-start mb-6">
+                  <div className="w-16 h-16 rounded-2xl overflow-hidden relative border border-slate-200 dark:border-slate-700 bg-white group-hover:scale-105 transition-transform duration-300 shadow-sm">
+                    {project.logo && project.logo !== "" ? (
+                      <Image src={project.logo} alt={project.title} fill className="object-cover" unoptimized />
+                    ) : (
+                      <div className="w-full h-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-400">Log</div>
                     )}
                   </div>
+                  <span className="px-3 py-1 rounded-full text-xs font-bold bg-white dark:bg-slate-800/80 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700 shadow-sm">
+                    {project.year}
+                  </span>
                 </div>
-              </div>
-            )}
-
-            {/* Lightbox - Full version on click */}
-            {lightboxOpen && hasScreenshots && (
-              <div
-                className="fixed inset-0 bg-black/95 z-[100] flex items-center justify-center p-4 backdrop-blur-sm"
-                onClick={() => setLightboxOpen(false)}
-              >
-                <button
-                  className="absolute top-4 right-4 z-10 text-white/70 hover:text-white transition-colors bg-white/10 hover:bg-white/20 rounded-full p-2"
-                  onClick={() => setLightboxOpen(false)}
-                >
-                  <X size={24} />
-                </button>
-
-                {/* Lightbox navigation arrows */}
-                {screenshots.length > 1 && (
-                  <>
-                    <button
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setActiveSlide((p) =>
-                          p === 0 ? screenshots.length - 1 : p - 1
-                        );
-                      }}
-                      className="absolute left-4 top-1/2 -translate-y-1/2 z-10 w-10 h-10 bg-white/10 hover:bg-white/20 rounded-full flex items-center justify-center transition-colors"
-                    >
-                      <ChevronLeft size={22} className="text-white" />
-                    </button>
-                    <button
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setActiveSlide((p) =>
-                          p === screenshots.length - 1 ? 0 : p + 1
-                        );
-                      }}
-                      className="absolute right-4 top-1/2 -translate-y-1/2 z-10 w-10 h-10 bg-white/10 hover:bg-white/20 rounded-full flex items-center justify-center transition-colors"
-                    >
-                      <ChevronRight size={22} className="text-white" />
-                    </button>
-                  </>
-                )}
-
-                <div
-                  className="relative w-full max-w-7xl h-[85vh]"
-                  onClick={(e) => e.stopPropagation()}
-                >
-                  <Image
-                    src={screenshots[activeSlide].url}
-                    alt={screenshots[activeSlide].caption}
-                    fill
-                    className="object-contain"
-                    sizes="100vw"
-                    unoptimized
-                  />
-                </div>
-
-                {/* Bottom caption + counter */}
-                <div className="absolute bottom-6 flex flex-col items-center gap-2">
-                  <p className="text-white/80 text-sm font-medium">
-                    {screenshots[activeSlide].caption}
-                  </p>
-                  {screenshots.length > 1 && (
-                    <div className="flex items-center gap-1.5">
-                      {screenshots.map((_, i) => (
-                        <button
-                          key={i}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setActiveSlide(i);
-                          }}
-                          className={`h-2 rounded-full transition-all ${i === activeSlide
-                              ? "bg-teal-400 w-5"
-                              : "bg-white/30 hover:bg-white/50 w-2"
-                            }`}
-                        />
-                      ))}
-                    </div>
-                  )}
-                </div>
-              </div>
-            )}
-
-            {/* Metrics */}
-            <motion.div
-              variants={staggerContainer}
-              initial="hidden"
-              whileInView="visible"
-              viewport={{ once: true }}
-              className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 mb-6"
-            >
-              {project.highlights.map((h, i) => (
-                <motion.div
-                  key={i}
-                  variants={scaleIn}
-                  className="bg-white dark:bg-slate-800/50 border border-slate-100 dark:border-slate-700/50 rounded-xl p-3.5 text-center group hover:border-teal-300 dark:hover:border-teal-600 transition-colors"
-                >
-                  <p className="text-xl md:text-2xl font-extrabold text-teal-600 dark:text-teal-400 mb-0.5">
-                    {h.value}
-                  </p>
-                  <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">
-                    {h.label}
-                  </p>
-                </motion.div>
-              ))}
-            </motion.div>
-
-            {/* Two columns: Features + Tech */}
-            <div className="grid md:grid-cols-2 gap-6 md:gap-10">
-              {/* Key Modules */}
-              <div>
-                <h4 className="text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-3 flex items-center gap-2">
-                  <Rocket size={12} className="text-teal-500" />
-                  Key Modules &amp; Features
-                </h4>
-                <ul className="space-y-2.5">
-                  {project.features.map((f, i) => (
-                    <motion.li
-                      key={i}
-                      initial={{ opacity: 0, x: -10 }}
-                      whileInView={{ opacity: 1, x: 0 }}
-                      viewport={{ once: true }}
-                      transition={{ delay: i * 0.06 }}
-                      className="flex items-start gap-2.5 text-slate-700 dark:text-slate-300 text-sm"
-                    >
-                      <CheckCircle2
-                        className="text-teal-500 dark:text-teal-400 mt-0.5 flex-shrink-0"
-                        size={14}
-                      />
-                      <span className="leading-relaxed">{f}</span>
-                    </motion.li>
-                  ))}
-                </ul>
-              </div>
-
-              {/* Tech Stack + Role */}
-              <div className="space-y-6">
-                <div>
-                  <h4 className="text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-3 flex items-center gap-2">
-                    <ChevronRight size={12} className="text-teal-500" />
-                    Tech Stack
-                  </h4>
-                  <div className="flex flex-wrap gap-1.5">
-                    {project.techStack.map((tech) => (
+                
+                <h3 className={`font-bold text-slate-900 dark:text-white mb-1 group-hover:text-teal-600 dark:hover:text-teal-400 transition-colors ${isFeatured ? "text-2xl md:text-3xl" : "text-xl"}`}>
+                  {project.title}
+                </h3>
+                <p className="text-sm font-semibold text-slate-500 dark:text-slate-400 mb-4">
+                  {project.subtitle} <span className="font-light mx-1">|</span> {project.role}
+                </p>
+                
+                <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed mb-6 flex-grow line-clamp-3">
+                  {project.description}
+                </p>
+                
+                <div className="flex items-center justify-between mt-auto pt-4 border-t border-slate-200 dark:border-slate-800">
+                  <div className="flex flex-wrap gap-1.5 overflow-hidden h-[26px]">
+                    {project.techStack.slice(0, 3).map((tech) => (
                       <span
                         key={tech}
-                        className="px-2.5 py-1 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-xs font-medium text-slate-700 dark:text-slate-300 hover:border-teal-400 dark:hover:border-teal-600 hover:text-teal-700 dark:hover:text-teal-400 transition-colors cursor-default"
+                        className="px-2 py-1 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-md text-[10px] font-bold tracking-wider uppercase text-slate-500 dark:text-slate-400"
                       >
                         {tech}
                       </span>
                     ))}
+                    {project.techStack.length > 3 && (
+                      <span className="px-2 py-1 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-md text-[10px] font-bold text-slate-500">+{project.techStack.length - 3}</span>
+                    )}
+                  </div>
+                  <div className="w-8 h-8 rounded-full bg-teal-50 dark:bg-teal-900/30 flex items-center justify-center text-teal-600 dark:text-teal-400 group-hover:bg-teal-500 group-hover:text-white transition-colors flex-shrink-0">
+                    <ArrowRight size={14} />
                   </div>
                 </div>
-                <div>
-                  <h4 className="text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-2 flex items-center gap-2">
-                    <ChevronRight size={12} className="text-teal-500" />
-                    My Role
-                  </h4>
-                  <p className="text-sm text-slate-700 dark:text-slate-300 font-semibold">
-                    {project.role}
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </motion.div>
+              </motion.div>
+            );
+          })}
+        </div>
       </div>
+
+      {/* MODAL / POPUP */}
+      <AnimatePresence>
+        {selectedProject && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 md:p-12">
+            {/* Backdrop */}
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setSelectedProject(null)}
+              className="absolute inset-0 bg-slate-900/60 backdrop-blur-sm cursor-pointer"
+            />
+            
+            {/* Modal Content */}
+            <motion.div
+              initial={{ opacity: 0, scale: 0.95, y: 20 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.95, y: 20 }}
+              className="relative w-full max-w-5xl max-h-[90vh] bg-white dark:bg-[#0F172A] rounded-3xl shadow-2xl overflow-hidden flex flex-col border border-slate-200 dark:border-slate-700"
+            >
+              {/* Header */}
+              <div className="flex items-center justify-between p-6 border-b border-slate-100 dark:border-slate-800 shrink-0">
+                <div className="flex items-center gap-4">
+                  <div className="w-12 h-12 rounded-xl overflow-hidden relative border border-slate-200 dark:border-slate-700 bg-white">
+                    {selectedProject.logo && selectedProject.logo !== "" && (
+                      <Image src={selectedProject.logo} alt={selectedProject.title} fill className="object-cover" unoptimized />
+                    )}
+                  </div>
+                  <div>
+                    <h3 className="text-xl font-bold text-slate-900 dark:text-white">{selectedProject.title}</h3>
+                    <p className="text-sm font-medium text-teal-600 dark:text-teal-400">{selectedProject.subtitle}</p>
+                  </div>
+                </div>
+                <button 
+                  onClick={() => setSelectedProject(null)}
+                  className="p-2 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 hover:bg-slate-200 dark:hover:bg-slate-700 hover:text-slate-900 dark:hover:text-white transition-colors focus:outline-none"
+                >
+                  <X size={20} />
+                </button>
+              </div>
+
+              {/* Body (Scrollable) */}
+              <div className="overflow-y-auto p-6 md:p-8 custom-scrollbar">
+                <div className="grid lg:grid-cols-3 gap-8">
+                  {/* Left Column (Main Info) */}
+                  <div className="lg:col-span-2 space-y-8">
+                    <div>
+                      <h4 className="text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-3">Overview</h4>
+                      <p className="text-slate-600 dark:text-slate-300 leading-relaxed text-base">
+                        {selectedProject.description}
+                      </p>
+                    </div>
+
+                    {/* Highlights (if any) */}
+                    {selectedProject.highlights && selectedProject.highlights.length > 0 && (
+                      <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
+                        {selectedProject.highlights.map((h, i) => (
+                          <div key={i} className="bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-700/50 rounded-xl p-4 text-center">
+                            <p className="text-2xl font-extrabold text-teal-600 dark:text-teal-400 mb-1">{h.value}</p>
+                            <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">{h.label}</p>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+
+                    {/* Features / Details */}
+                    {selectedProject.features && selectedProject.features.length > 0 && (
+                      <div>
+                        <h4 className="text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-4 flex items-center gap-2">
+                          <CheckCircle2 size={14} className="text-teal-500" />
+                          Key Deliverables & Features
+                        </h4>
+                        <ul className="grid sm:grid-cols-2 gap-x-6 gap-y-3">
+                          {selectedProject.features.map((f, i) => (
+                            <li key={i} className="flex items-start gap-2.5 text-slate-700 dark:text-slate-300 text-sm">
+                              <span className="w-1.5 h-1.5 rounded-full bg-teal-400 mt-1.5 flex-shrink-0" />
+                              <span className="leading-relaxed">{f}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Right Column (Sidebar) */}
+                  <div className="space-y-8 lg:border-l lg:border-slate-100 lg:dark:border-slate-800 lg:pl-8">
+                    <div>
+                      <h4 className="text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-2">Role</h4>
+                      <p className="text-slate-900 dark:text-white font-semibold">{selectedProject.role}</p>
+                    </div>
+                    
+                    <div>
+                      <h4 className="text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-2">Year / Status</h4>
+                      <p className="text-slate-900 dark:text-white font-semibold">{selectedProject.year} • {selectedProject.status}</p>
+                    </div>
+
+                    {selectedProject.liveUrl && (
+                      <div>
+                        <h4 className="text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-2">Live Website</h4>
+                        <a
+                          href={selectedProject.liveUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-2 px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white font-medium text-sm rounded-xl transition-colors shadow-sm"
+                        >
+                          Visit Website
+                          <ExternalLink size={14} />
+                        </a>
+                      </div>
+                    )}
+
+                    {selectedProject.techStack && selectedProject.techStack.length > 0 && (
+                      <div>
+                        <h4 className="text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-3">Tech Stack / Tools</h4>
+                        <div className="flex flex-wrap gap-2">
+                          {selectedProject.techStack.map((tech) => (
+                            <span
+                              key={tech}
+                              className="px-2.5 py-1 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-xs font-medium text-slate-700 dark:text-slate-300"
+                            >
+                              {tech}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                {/* Screenshots Gallery */}
+                {selectedProject.screenshots && selectedProject.screenshots.length > 0 && (
+                  <div className="mt-12 pt-8 border-t border-slate-100 dark:border-slate-800">
+                    <h4 className="text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-6 flex items-center gap-2">
+                      <Rocket size={14} className="text-teal-500" />
+                      Visual Documentation
+                    </h4>
+                    <div className="grid sm:grid-cols-2 gap-4">
+                      {selectedProject.screenshots.map((shot, idx) => (
+                        <div key={idx} className="group relative rounded-xl overflow-hidden border border-slate-200 dark:border-slate-700 aspect-video bg-slate-100 dark:bg-slate-900">
+                          <Image 
+                            src={shot.url} 
+                            alt={shot.caption} 
+                            fill 
+                            className="object-cover group-hover:scale-105 transition-transform duration-500"
+                            unoptimized 
+                          />
+                          <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-4">
+                            <p className="text-white text-sm font-medium">{shot.caption}</p>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
+      
+      {/* Inline styles for modal scrollbar */}
+      <style dangerouslySetInnerHTML={{__html: `
+        .custom-scrollbar::-webkit-scrollbar {
+          width: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+          background: transparent;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+          background-color: #cbd5e1;
+          border-radius: 20px;
+        }
+        .dark .custom-scrollbar::-webkit-scrollbar-thumb {
+          background-color: #334155;
+        }
+      `}} />
     </section>
   );
 }

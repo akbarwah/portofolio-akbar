@@ -1,9 +1,6 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
 import "./globals.css";
 import { Providers } from "./providers"; // Pastikan file providers.tsx ada di project Anda
-
-const inter = Inter({ subsets: ["latin"] });
 
 // --- KONFIGURASI SEO (METADATA) ---
 export const metadata: Metadata = {
@@ -81,7 +78,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className="scroll-smooth" suppressHydrationWarning>
-      <body className={inter.className}>
+      <body className="antialiased">
         <Providers>
           {children}
         </Providers>
